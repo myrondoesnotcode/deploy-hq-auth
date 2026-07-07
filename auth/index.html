@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deploy HQ — Sign in</title>
+<style>
+  :root { --ground:#0d0d0d; --ink:#f5f2ea; --dim:#8a877f; --mark:#ffd400; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background:var(--ground); color:var(--ink); min-height:100vh;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    text-align:center; padding:24px;
+  }
+  .wordmark { font-family:'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight:900;
+    font-size:56px; letter-spacing:2px; }
+  .wordmark span { color:var(--mark); }
+  .eyebrow { font-size:11px; letter-spacing:3px; color:var(--dim); margin-top:4px; }
+  .msg { font-size:14px; line-height:1.7; color:var(--dim); margin:28px auto 0; max-width:340px; }
+  .btn {
+    display:inline-block; margin-top:28px; padding:18px 36px; border-radius:999px;
+    background:var(--mark); color:#0d0d0d; text-decoration:none;
+    font-family:'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight:800;
+    font-size:20px; letter-spacing:1.5px;
+  }
+  .hint { font-size:11px; letter-spacing:1px; color:var(--dim); margin-top:20px; }
+  .err { color:#ff6b57; }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<div>
+  <div class="wordmark">DEPLOY<span>.</span></div>
+  <div class="eyebrow">MEMBERS ONLY · FOUNDERS EDITION</div>
+  <div class="msg" id="msg">Opening the app&hellip;</div>
+  <a class="btn hidden" id="open" href="#">OPEN DEPLOY HQ &rarr;</a>
+  <div class="hint" id="hint"></div>
+</div>
+<script>
+(function () {
+  // Normally iOS opens the app straight from the email tap (universal link)
+  // and this page never renders. It exists for the fallbacks: app not
+  // installed, or a client that ignored the universal link.
+  var qs = window.location.search || '';
+  var hash = window.location.hash || '';
+  var msg = document.getElementById('msg');
+  var btn = document.getElementById('open');
+  var hint = document.getElementById('hint');
+
+  var params = new URLSearchParams(qs);
+  var hashParams = new URLSearchParams(hash.replace(/^#/, ''));
+
+  if (hashParams.get('error') || params.get('error')) {
+    msg.innerHTML = '<span class="err">This link expired or was already used.</span><br>Open the app and ask for a fresh one.';
+    hint.textContent = 'Links are single-use — no drama, just request another.';
+    return;
+  }
+
+  var target = null;
+  if (params.get('token_hash')) {
+    target = 'deployhq://auth' + qs;
+  } else if (hashParams.get('access_token')) {
+    target = 'deployhq://auth' + hash;
+  }
+
+  if (!target) {
+    msg.textContent = 'This page hands sign-in links to the Deploy HQ app. Open the app to request one.';
+    return;
+  }
+
+  btn.setAttribute('href', target);
+  btn.classList.remove('hidden');
+  hint.textContent = "If the app doesn't open, you may still need the TestFlight invite — ping Myron.";
+  window.location.replace(target);
+})();
+</script>
+</body>
+</html>
